@@ -431,7 +431,7 @@ class DeadlockEliminationRegressionTests(unittest.TestCase):
     def test_dead_owner_barrier_recovery_and_spool_quarantine(self):
         from maintenance_barrier import DrainRefused, MaintenanceBarrier
         from process_identity import observe_process
-        from receipt_spool import ReceiptSpool
+        from receipt_spool import ReceiptSpool, private_temp
 
         # Spawn a real short-lived process, capture its dead identity, persist barrier as that dead owner
         proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(0.05)"])
@@ -460,7 +460,10 @@ class DeadlockEliminationRegressionTests(unittest.TestCase):
         spool = ReceiptSpool(self.db)
         spool.ensure_private()
         bad_id = str(uuid4())
-        (spool.path / f"{bad_id}.pending").write_bytes(b"corrupt-bytes")
+        fd, name = private_temp(spool.path, ".return-")
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(b"corrupt-bytes")
+        Path(name).rename(spool.path / f"{bad_id}.pending")
         self.assertEqual([bad_id], spool.pending())
         qpath = spool.quarantine(bad_id, reason="corrupt_test")
         self.assertIsNotNone(qpath)

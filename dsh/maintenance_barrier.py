@@ -9,11 +9,10 @@ import json
 import os
 from pathlib import Path
 import re
-import tempfile
 from threading import RLock
 import time
 
-from receipt_spool import ReceiptSpool, _safe_type, _win_protect, canonical_id
+from receipt_spool import ReceiptSpool, _safe_type, _win_protect, canonical_id, private_temp
 
 SCHEMA = "hewitt.maintenance-drain.v1"
 
@@ -84,7 +83,7 @@ class MaintenanceBarrier:
         data = json.dumps(record, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()
         if os.name == "nt":
             data = _win_protect(data)
-        descriptor, name = tempfile.mkstemp(dir=self._storage.path, prefix=".maint-")
+        descriptor, name = private_temp(self._storage.path, ".maint-")
         temporary = Path(name)
         try:
             with os.fdopen(descriptor, "wb") as stream:

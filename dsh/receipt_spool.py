@@ -178,7 +178,19 @@ def _win_current_sid():
         kernel.CloseHandle(token)
 
 
+def private_temp(directory, prefix):
+    if os.name != "nt":
+        return tempfile.mkstemp(dir=directory, prefix=prefix)
+    from uuid import uuid4
+    path = Path(directory) / (prefix + uuid4().hex)
+    return _win_create_private(path, directory=False), str(path)
+
+
 def _win_private_dir(path):
+    _win_create_private(path, directory=True)
+
+
+def _win_create_private(path, *, directory):
     import ctypes as c
     from ctypes import wintypes as w
 
@@ -193,10 +205,28 @@ def _win_private_dir(path):
     convert.argtypes, convert.restype = (w.LPCWSTR, w.DWORD, c.POINTER(c.c_void_p), c.c_void_p), w.BOOL
     kernel.CreateDirectoryW.argtypes, kernel.CreateDirectoryW.restype = (w.LPCWSTR, c.POINTER(SecurityAttributes)), w.BOOL
     descriptor = c.c_void_p()
-    if not convert(f"O:{sid}D:P(A;OICI;FA;;;{sid})(A;OICI;FA;;;SY)", 1, c.byref(descriptor), None):
+    # Elevated Windows accounts may default to group ownership. Set the
+    # individual owner at creation, never repair or trust an existing file.
+    flags = "OICI" if directory else ""
+    acl = f"O:{sid}D:P(A;{flags};FA;;;{sid})(A;{flags};FA;;;SY)"
+    if not convert(acl, 1, c.byref(descriptor), None):
         raise c.WinError(c.get_last_error())
     try:
         security = SecurityAttributes(c.sizeof(SecurityAttributes), descriptor, False)
+        if not directory:
+            import msvcrt
+            create = kernel.CreateFileW
+            create.argtypes = (w.LPCWSTR, w.DWORD, w.DWORD, c.POINTER(SecurityAttributes),
+                               w.DWORD, w.DWORD, w.HANDLE)
+            create.restype = w.HANDLE
+            handle = create(str(path), 0x40000000, 0, c.byref(security), 1, 0x80, None)
+            if handle == w.HANDLE(-1).value:
+                raise c.WinError(c.get_last_error())
+            try:
+                return msvcrt.open_osfhandle(handle, os.O_WRONLY | os.O_BINARY)
+            except OSError:
+                kernel.CloseHandle(w.HANDLE(handle))
+                raise
         if not kernel.CreateDirectoryW(str(path), c.byref(security)):
             error = c.get_last_error()
             if error != 183:
@@ -358,7 +388,7 @@ class ReceiptSpool:
             return existing
         data = _json_bytes(document)
         encoded = _win_protect(data) if os.name == "nt" else data
-        descriptor, name = tempfile.mkstemp(dir=self.path, prefix=".return-")
+        descriptor, name = private_temp(self.path, ".return-")
         temporary = Path(name)
         try:
             with os.fdopen(descriptor, "wb") as stream:

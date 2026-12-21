@@ -28,6 +28,14 @@ class MemoryAdmissionDeferred(RuntimeError):
 class RecoveryPreflightTests(unittest.TestCase):
     def setUp(self):
         fixture.DshRecoveryDispatchTests.setUp(self)
+        # These cases assert admission decisions, not the scheduler polling interval.
+        from resident_dispatch import OrdinaryCommands
+        submit = OrdinaryCommands._submit
+
+        def wait_for_decision(owner, command, wait):
+            return submit(owner, command, wait=max(wait, 5))
+
+        self.enterContext(patch.object(OrdinaryCommands, "_submit", wait_for_decision))
         self.root = self.root.resolve()
         self.binding = self.binding.resolve()
         self.cfg.update(workspace=str(self.root), _binding_file=str(self.binding),
