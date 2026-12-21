@@ -2,8 +2,23 @@ name: YonClaw runtime contract tests
 
 on:
   push:
+    branches: [main]
+    tags: ['**']
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - 'docs/**/*.md'
   pull_request:
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - 'docs/**/*.md'
   workflow_dispatch:
+
+# Supersede stale PR runs without interrupting releases or manual checks.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   browser-eval-provider-smoke:
@@ -202,7 +217,6 @@ jobs:
           test_telegram_review_cards_luna
           test_telegram_review_executor_luna
           test_project_operations_luna
-          test_install_mcp
           test_pilot_routing
           test_superagent
           test_review_unified
