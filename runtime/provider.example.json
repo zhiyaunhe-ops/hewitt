@@ -1,0 +1,7 @@
+{
+  "type": "codex",
+  "name": "local-codex",
+  "executable": "codex",
+  "cwd": ".",
+  "artifact_dir": "data/provider-runs"
+}

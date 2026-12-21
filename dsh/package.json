@@ -1,0 +1,18 @@
+{
+  "name": "dsh-yonclaw-tasks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dispatch workspace-scoped work to YonCode and review its receipts in Toolkit.",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

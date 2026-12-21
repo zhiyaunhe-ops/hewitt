@@ -1,0 +1,183 @@
+{
+  "youzone-coach": {
+    "functions": [
+      {
+        "id": "ask_both",
+        "pattern": "ask_both\\.js"
+      },
+      {
+        "id": "read_coach_history",
+        "pattern": "dump_chat\\.js"
+      }
+    ]
+  },
+  "yonbip-handbook-qa": {
+    "functions": [
+      {
+        "id": "handbook_search",
+        "pattern": "hbq\\.py[\\\"']?\\s+search"
+      },
+      {
+        "id": "handbook_page",
+        "pattern": "hbq\\.py[\\\"']?\\s+page"
+      }
+    ]
+  },
+  "project-documents": {
+    "functions": []
+  },
+  "project-document-review": {
+    "functions": []
+  },
+  "project-state-maintenance": {
+    "functions": []
+  },
+  "project-work-report": {
+    "functions": [
+      {
+        "id": "report_begin",
+        "pattern": "project_report\\.py[\\\"']?\\s+begin"
+      },
+      {
+        "id": "report_finish",
+        "pattern": "project_report\\.py[\\\"']?\\s+finish"
+      },
+      {
+        "id": "report_status",
+        "pattern": "project_report\\.py[\\\"']?\\s+status"
+      },
+      {
+        "id": "report_retry",
+        "pattern": "project_report\\.py[\\\"']?\\s+retry"
+      },
+      {
+        "id": "report_push",
+        "pattern": "project_report\\.py[^\\n]*--push"
+      }
+    ]
+  },
+  "source-entity-extraction": {
+    "functions": [
+      {
+        "id": "summary_prepare",
+        "pattern": "\\bsummary_prepare\\b"
+      },
+      {
+        "id": "summary_next_batch",
+        "pattern": "\\bsummary_next_batch\\b"
+      },
+      {
+        "id": "summary_submit_batch",
+        "pattern": "\\bsummary_submit_batch\\b"
+      },
+      {
+        "id": "summary_job_status",
+        "pattern": "\\bsummary_job_status\\b"
+      }
+    ]
+  },
+  "client-kickoff-preparation": {
+    "functions": []
+  },
+  "yonclaw-tasks": {
+    "mcp": true,
+    "functions": [
+      {
+        "id": "task_state",
+        "pattern": "mcp__yonclaw_tasks(?:::|__)(?:task_)?state"
+      },
+      {
+        "id": "task_get_task",
+        "pattern": "mcp__yonclaw_tasks(?:::|__)(?:task_)?get_task"
+      },
+      {
+        "id": "task_claim",
+        "pattern": "mcp__yonclaw_tasks(?:::|__)(?:task_)?claim"
+      },
+      {
+        "id": "task_checkpoint",
+        "pattern": "mcp__yonclaw_tasks(?:::|__)(?:task_)?checkpoint"
+      },
+      {
+        "id": "task_verify",
+        "pattern": "mcp__yonclaw_tasks(?:::|__)(?:task_)?verify"
+      },
+      {
+        "id": "task_defer",
+        "pattern": "mcp__yonclaw_tasks(?:::|__)(?:task_)?defer"
+      },
+      {
+        "id": "task_complete",
+        "pattern": "mcp__yonclaw_tasks(?:::|__)(?:task_)?complete"
+      },
+      {
+        "id": "task_import_run",
+        "pattern": "mcp__yonclaw_tasks(?:::|__)(?:task_)?import_run"
+      }
+    ]
+  },
+  "advanced-print-template": {
+    "functions": [
+      {
+        "id": "generate_template",
+        "pattern": "xlsx_to_print_template\\.py"
+      },
+      {
+        "id": "validate_template",
+        "pattern": "xlsx_to_print_template\\.py[^\\n]*--validate"
+      }
+    ]
+  },
+  "session-log-recovery": {
+    "functions": [
+      {
+        "id": "session_log_list",
+        "pattern": "session_log\\.py[\\\"']?\\s+list"
+      },
+      {
+        "id": "session_log_show",
+        "pattern": "session_log\\.py[\\\"']?\\s+show"
+      },
+      {
+        "id": "session_log_find",
+        "pattern": "session_log\\.py[\\\"']?\\s+find"
+      },
+      {
+        "id": "session_log_check",
+        "pattern": "session_log\\.py[\\\"']?\\s+check"
+      },
+      {
+        "id": "session_log_repair",
+        "pattern": "session_log\\.py[\\\"']?\\s+repair"
+      },
+      {
+        "id": "session_log_restore",
+        "pattern": "session_log\\.py[\\\"']?\\s+restore-claude"
+      },
+      {
+        "id": "session_log_workbench_sql",
+        "pattern": "session_log\\.py[\\\"']?\\s+workbench-sql"
+      },
+      {
+        "id": "session_log_cost",
+        "pattern": "session_log\\.py[\\\"']?\\s+cost"
+      }
+    ]
+  },
+  "browser-ai": {
+    "legacy_paths": [
+      "%USERPROFILE%/.agents/skills/chrome-ai-recorder",
+      "%USERPROFILE%/.codex/skills/chrome-ai-recorder"
+    ],
+    "functions": [
+      {
+        "id": "memory_run_begin",
+        "pattern": "beginMemoryRun"
+      },
+      {
+        "id": "memory_run_finish",
+        "pattern": "finishMemoryRun"
+      }
+    ]
+  }
+}

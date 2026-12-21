@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Telegram product card approvals every 30 seconds
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+Unit=yonclaw-telegram-review-executor.service
+
+[Install]
+WantedBy=timers.target

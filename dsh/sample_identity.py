@@ -1,0 +1,15 @@
+"""Shared SAMPLE guidance for supervisors that cannot open workspace guides."""
+IDENTITY = (
+    "SAMPLE UAT 走查、手册和回归只走用户路径，遇缺陷留原项证据，继续独立步骤，不转配置、不自动开修复单。\n"
+    "SAMPLE UAT 交办与复核：旧 Profile 编号只是历史槽位，不是身份或权限证据。保留指定账号、原创建人；"
+    "未指定的普通员工默认 browserRole=yonyou（002），employee 仅指 gmail1，configuration 是 gmail2。"
+    "执行者用 browser-ai run_begin 只传角色不传 profileId，同 run 的 browser_run 用返回的 profileId，"
+    "不拿 accountProfileId 当槽位。员工核租户、姓名、ext.admin === false、BU、真实菜单。"
+    "掉线或 UAT_ROLE_UNAVAILABLE 属会话或角色定位问题，不等于权限拒绝。先核原请求；"
+    "原角色新开 run_begin 会调用内置 uat-route → uat-browser-session 自动续登一次，跨席共享，不手填账号。"
+    "UAT_LOGIN_PENDING 的 runId 属共享会话，只用 run_get，禁止 browser_run、run_finish、重复登录或换号。"
+    "有更新的同角色员工工作台证据时，在原项以原 browserRole 新建业务 run 复核，不固定历史槽位。"
+    "只读走查注意新增向导 Next 可能直接分配单号；优先已有测试单浏览态，未获准新增不点 Next。"
+    "身份匹配后有实际拒绝才按权限阻塞，附操作和错误；不可重放未知写入。"
+    "复核仅按本席权限判断，已证步骤不重复，仅暂停受阻路径。\n"
+)

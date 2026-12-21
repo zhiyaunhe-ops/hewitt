@@ -1,0 +1,154 @@
+diff --git a/runtime/telegram_hepc.py b/runtime/telegram_hepc.py
+index 4f8d025..29f343e 100644
+--- a/runtime/telegram_hepc.py
++++ b/runtime/telegram_hepc.py
+@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
+
+ from app import DEFAULT_DB
+ import telegram_cards as views
++import telegram_review_cards as reviews
+ from runtime import Store
+ from telegram_codex import CodexMain, SubmissionUnconfirmed
+
+@@ -27,6 +28,15 @@ class CardDeleted(Exception):
+     pass
+
+
++class CardNotEditable(RuntimeError):
++    pass
++
++
++class RetrySend(RuntimeError):
++    def __init__(self, seconds):
++        self.seconds = seconds
++
++
+ class Telegram:
+     def __init__(self, token):
+         self.base = 'https://api.telegram.org/bot' + token
+@@ -39,11 +49,16 @@ class Telegram:
+                 return json.load(response)['result']
+         except HTTPError as error:
+             with error:
+-                description = json.load(error).get('description', '')
++                detail = json.load(error)
++                description = detail.get('description', '')
++            if method == 'sendMessage' and error.code == 429:
++                raise RetrySend(max(1, int(detail.get('parameters', {}).get('retry_after', 5)))) from None
+             if method == 'editMessageText' and 'message is not modified' in description:
+                 return {'message_id': payload['message_id']}
+             if method == 'editMessageText' and 'message to edit not found' in description:
+                 raise CardDeleted() from None
++            if method == 'editMessageText' and "message can't be edited" in description:
++                raise CardNotEditable() from None
+             if method == 'answerCallbackQuery' and 'query is too old' in description:
+                 return False
+             raise RuntimeError(f'Telegram {method} HTTP {error.code}') from None
+@@ -105,6 +120,7 @@ class Bridge:
+         self.supervisor = supervisor
+         self.chat_id = int(chat_id)
+         self.source = f'telegram:{bot_id}:{chat_id}'
++        self.next_review_send = 0
+
+         with store.tx() as con:
+             con.execute('''CREATE TABLE IF NOT EXISTS telegram_codex_messages (
+@@ -112,6 +128,8 @@ class Bridge:
+                 state TEXT NOT NULL DEFAULT 'queued', card_id INTEGER, turn_id TEXT, answer TEXT, delivered_parts INTEGER NOT NULL DEFAULT 0, created REAL NOT NULL,
+                 PRIMARY KEY(source, message_id))''')
+             con.execute('CREATE TABLE IF NOT EXISTS telegram_cards (task_id TEXT PRIMARY KEY, message_id INTEGER NOT NULL)')
++            reviews.ensure_schema(con)
++            reviews.register_receiver(con, self.source)
+
+     def post(self, card):
+         return self.telegram.call('sendMessage', {'chat_id': self.chat_id, **card})['message_id']
+@@ -193,9 +211,14 @@ class Bridge:
+         else:
+             parent = msg.get('reply_to_message') or {}
+             quoted = parent.get('text') or parent.get('caption')
++            received = msg.get('date', time.time())
+             with self.store.tx() as con:
++                review = reviews.text_vote_card(con, self.source, parent.get('message_id'), text)
++                if review:
++                    received = time.time()
++                    quoted = review['card_text']
+                 con.execute('INSERT OR IGNORE INTO telegram_codex_messages(source,message_id,text,reply_to,created) '
+-                            'VALUES(?,?,?,?,?)', (self.source, msg['message_id'], text, quoted, msg.get('date', time.time())))
++                            'VALUES(?,?,?,?,?)', (self.source, msg['message_id'], text, quoted, received))
+
+     def collect_supervisor(self):
+         with self.store.tx() as con:
+@@ -287,8 +310,14 @@ class Bridge:
+     def on_callback(self, callback):
+         if not self.is_private(callback.get('message', {})) or callback.get('from', {}).get('id') != self.chat_id:
+             return
+-        self.telegram.call('answerCallbackQuery', {'callback_query_id': callback['id']})
+         action = callback.get('data', '')
++        if action.startswith('review:'):
++            with self.store.tx() as con:
++                choice = reviews.record_click(con, self.source, callback['message']['message_id'], callback['id'], action)
++            self.telegram.call('answerCallbackQuery', {'callback_query_id': callback['id'],
++                               'text': f'已登记：{choice}' if choice else '未找到对应的审批选项'})
++            return
++        self.telegram.call('answerCallbackQuery', {'callback_query_id': callback['id']})
+         if action == 'inventory':
+             self.dispatch('button:' + callback['id'])
+         elif action == 'tasks':
+@@ -317,6 +346,49 @@ class Bridge:
+             self.store.advance_source(self.source, offset, next_offset)
+             offset = next_offset
+
++    def refresh_review_cards(self):
++        with self.store.tx() as con:
++            cards = reviews.pending_cards(con, self.source)
++        for row in cards:
++            labels = json.loads(row['labels']) if row['labels'] else None
++            card = reviews.render_card(row['approval_key'], row['card_text'], row['decision'], labels)
++            try:
++                response = self.telegram.call('editMessageText', {
++                    'chat_id': self.chat_id, 'message_id': row['message_id'], **card})
++            except CardDeleted:
++                response = {'message_id': row['message_id'], 'deleted': True}
++            except CardNotEditable:
++                with self.store.tx() as con:
++                    reviews.queue_replacement(con, row['approval_key'], row['message_id'])
++                continue
++            with self.store.tx() as con:
++                reviews.mark_rendered(con, self.source, row['message_id'], row['decision'], response)
++
++    def send_review_cards(self):
++        if time.monotonic() < self.next_review_send:
++            return
++        with self.store.tx() as con:
++            row = reviews.claim_outgoing(con, self.source)
++        if not row:
++            return
++        key = row['approval_key']
++        labels = json.loads(row['labels']) if row['labels'] else None
++        card = reviews.render_card(key, row['card_text'], row['decision'], labels)
++        try:
++            response = self.telegram.call('sendMessage', {'chat_id': self.chat_id, **card})
++        except RetrySend as error:
++            self.next_review_send = time.monotonic() + error.seconds
++            with self.store.tx() as con:
++                con.execute("UPDATE telegram_product_review_cards SET delivery='queued' WHERE approval_key=? AND delivery='sending'", (key,))
++            return
++        except (ValueError, RuntimeError, OSError):
++            with self.store.tx() as con:
++                con.execute("UPDATE telegram_product_review_cards SET delivery='uncertain' WHERE approval_key=? AND delivery='sending'", (key,))
++            raise
++        self.next_review_send = time.monotonic() + 1.1
++        with self.store.tx() as con:
++            reviews.save_delivery(con, self.source, key, row['decision'], response)
++
+     def collect(self):
+         with self.store.tx() as con:
+             ids = [r[0] for r in con.execute(
+@@ -384,7 +456,7 @@ def main():
+     telegram.call('setMyCommands', {'commands': [{'command': name, 'description': description}
+                                                   for name, description in views.COMMANDS]})
+     while True:
+-        for step in (bridge.poll, bridge.collect_supervisor, bridge.collect):
++        for step in (bridge.poll, bridge.refresh_review_cards, bridge.send_review_cards, bridge.collect_supervisor, bridge.collect):
+             try:
+                 step()
+             except (ValueError, RuntimeError, OSError, KeyError) as error:

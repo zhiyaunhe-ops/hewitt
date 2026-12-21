@@ -1,0 +1,59 @@
+{
+  "format": "toolkit.knowledge_index.v1",
+  "sources": [
+    {
+      "id": "yonbuilder_design_knowledge",
+      "kind": "product_kb",
+      "title": "YonBuilder / MDF Designer Knowledge & Field/Rule Tools (browser-ai MCP)",
+      "locator": "mcp:browser-ai/yonbuilder_design_knowledge",
+      "modules": [
+        "ui_template",
+        "yonbuilder",
+        "field",
+        "rule",
+        "mdf",
+        "entity",
+        "multilang"
+      ],
+      "versions": [
+        "Flagship",
+        "Super",
+        "YonBIP V3.0"
+      ],
+      "query_hint": "Call browser-ai run_begin (criteria:[]) then yonbuilder_design_knowledge with component + exact error/symptom.",
+      "trust_level": "versioned_product_doc"
+    },
+    {
+      "id": "recorder_domain_memory",
+      "kind": "domain_memory",
+      "title": "Recorder Domain Memory & Verified UI Flows",
+      "locator": "mcp:browser-ai/memory_search",
+      "modules": [
+        "ui_template",
+        "expense",
+        "approval",
+        "navigation",
+        "sample_uat"
+      ],
+      "versions": [
+        "all"
+      ],
+      "query_hint": "Search verified navigation/configuration recipes by page URL or action; verify applicability to current environment and role.",
+      "trust_level": "verified_historical_flow"
+    },
+    {
+      "id": "workspace_history",
+      "kind": "historical_evidence",
+      "title": "Toolkit Verified Paths & Historical Acceptance Evidence",
+      "locator": "sqlite:verified_paths",
+      "modules": [
+        "all"
+      ],
+      "versions": [
+        "all"
+      ],
+      "query_hint": "Check verified_paths and prior accepted deliveries for matching version, environment, and role before exploring from scratch.",
+      "trust_level": "verified_historical_evidence"
+    }
+  ]
+}

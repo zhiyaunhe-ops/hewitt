@@ -1,0 +1,7 @@
+{
+  "type": "codex",
+  "name": "pm-codex-advisor",
+  "cwd": "/home/ubuntu/src/yonclaw-pm-backend",
+  "artifact_dir": "/home/ubuntu/.dsh/state/superagent/workforce/provider-runs",
+  "sandbox": "workspace-write"
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Check Oracle account Codex model catalog
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/yonclaw-toolkit
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/ubuntu/yonclaw-toolkit/runtime/telegram_model_scan.py
+Restart=on-failure
+RestartSec=15min

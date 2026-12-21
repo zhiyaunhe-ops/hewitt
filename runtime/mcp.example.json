@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "yonclaw-tasks": {
+      "command": "python",
+      "args": [
+        "-X", "utf8",
+        "/absolute/path/to/yonclaw-toolkit/runtime/app.py",
+        "mcp"
+      ]
+    }
+  }
+}

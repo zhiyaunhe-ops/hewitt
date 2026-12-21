@@ -1,0 +1,11 @@
+{
+  "type": "codex",
+  "name": "superagent-worker",
+  "executable": "codex",
+  "cwd": ".",
+  "sandbox": "workspace-write",
+  "repository_path": "..",
+  "base_ref": "HEAD",
+  "workspace_root": "data/work",
+  "artifact_dir": "data/provider-runs"
+}

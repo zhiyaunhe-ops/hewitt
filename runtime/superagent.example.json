@@ -1,0 +1,26 @@
+{
+  "github": {
+    "repository": "example-owner/example-repo",
+    "agent_login": "your-agent-login",
+    "command": "/yonclaw",
+    "token_env": "GITHUB_TOKEN"
+  },
+  "policy": {
+    "allowed": ["example-owner"],
+    "mode": "observe",
+    "bots": [],
+    "rules": {}
+  },
+  "router": {
+    "type": "chat",
+    "base_url": "https://api.deepseek.com",
+    "model": "your-router-model",
+    "token_env": "DEEPSEEK_API_KEY",
+    "timeout": 60
+  },
+  "worker_provider": "provider.superagent.example.json",
+  "concurrency": 2,
+  "poll_seconds": 5,
+  "worker_timeout": 1800,
+  "delivery_enabled": false
+}

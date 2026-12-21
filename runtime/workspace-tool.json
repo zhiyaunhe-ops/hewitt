@@ -1,0 +1,688 @@
+{
+  "name": "toolkit",
+  "description": "Project workbench. With no operation, read assignments and Excel issues by stable ID, including business status, execution evidence, signed member decision and conflicts. For a specific action pass exactly one named operation.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "workspace": {
+        "type": "string",
+        "description": "Authorized absolute directory."
+      },
+      "project_tag": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Omit for the workspace default; null selects unlabelled work."
+      },
+      "status": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "description": "Assignment queue, or private checkpoint and return for one key."
+      },
+      "one_shot": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "submit",
+              "status",
+              "cancel"
+            ]
+          },
+          "item_id": {
+            "type": "string",
+            "description": "Exact original Workbench goal item ID, not the parent task ID."
+          },
+          "request_key": {
+            "type": "string",
+            "description": "Stable idempotency key for submitting or cancelling."
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "yoncode"
+            ]
+          },
+          "expected_generation": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "objective": {
+            "type": "string",
+            "description": "One bounded execution objective within the original task and workspace."
+          },
+          "criteria": {
+            "type": "string",
+            "description": "Observable acceptance or evidence criterion for the requested work."
+          }
+        },
+        "required": [
+          "operation",
+          "item_id"
+        ],
+        "additionalProperties": false,
+        "description": "For an existing Workbench original whose recurring automation is disabled: submit, inspect or cancel one execution. Uses the same managed dispatcher as assign. For new work, including isolated candidate tests, use assign instead."
+      },
+      "assign": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "brief": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "config_target": {
+            "type": "object",
+            "description": "Match the persisted template ID, version and selected field values against observed.config_readback.",
+            "properties": {
+              "template_id": {"type": ["string", "integer"]},
+              "version": {"type": ["string", "integer"]},
+              "fields": {"type": "object", "minProperties": 1}
+            },
+            "required": ["template_id", "version", "fields"],
+            "additionalProperties": false
+          },
+          "max_explore_attempts": {
+            "type": "integer",
+            "description": "Legacy compatibility hint only. A failed or malformed provider return retains the original resources for the guarded supervisor/readback path; this value never authorizes automatic replay."
+          },
+          "max_receipt_repairs": {
+            "type": "integer",
+            "description": "Legacy compatibility hint only. A failed or malformed provider return retains the original resources for the guarded supervisor/readback path; this value never authorizes automatic replay."
+          },
+          "execution_mode": {
+            "type": "string",
+            "enum": [
+              "standard_config",
+              "diagnosis",
+              "standard_capability_check",
+              "multi_module"
+            ]
+          },
+          "roles": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "pool": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "non_browser"
+            ]
+          },
+          "browser_required": {
+            "type": "boolean"
+          },
+          "space_id": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "business_objects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "auto_followup": {
+            "type": "boolean",
+            "description": "Legacy compatibility hint only. A failed or malformed provider return retains the original resources for the guarded supervisor/readback path; this value never authorizes automatic replay."
+          },
+          "module": {
+            "type": "string"
+          },
+          "product_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "brief",
+          "criteria"
+        ],
+        "additionalProperties": false,
+        "description": "Dispatch authorized new work. Use a stable key and a member-safe title."
+      },
+      "release": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch"
+        ],
+        "additionalProperties": false,
+        "description": "Release the configured batch, idempotently."
+      },
+      "review": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "retry",
+              "resume",
+              "continue"
+            ]
+          },
+          "expected_attempt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expected_request_id": {
+            "type": "string",
+            "description": "Exact terminal provider request for the reviewed generation. Required for continue."
+          },
+          "replace_request_id": {
+            "type": "string",
+            "description": "Optional exact rejected recovery request ID to replace after fresh review. Supply with expected_request_revision; queued or claimed requests cannot be replaced."
+          },
+          "expected_request_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Compare-and-swap revision from recovery status. Required with replace_request_id; the previous contract remains in immutable history."
+          },
+          "objective": {
+            "type": "string",
+            "description": "Bounded next objective within the original task. Required for continue; resume remains read-only."
+          },
+          "criteria": {
+            "type": "string",
+            "description": "Observable result for this next step. Required for continue."
+          },
+          "note": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "item_id": {
+                "type": "string",
+                "description": "Original assignment ID for continue or SAMPLE YonCode verified review."
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Reviewed generation for continue or SAMPLE YonCode verified review."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Exact terminal request for continue or SAMPLE YonCode verified review."
+              },
+              "expected": {},
+              "observed": {}
+            },
+            "required": [
+              "source",
+              "summary",
+              "expected",
+              "observed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "key",
+          "decision",
+          "note"
+        ],
+        "additionalProperties": false,
+        "description": "Review a returned assignment. Verified accepts the whole result. For SAMPLE YonCode provide item_id, generation and request_id in evidence and independently verify the observed business values of every delivery. Partial, exit-only or unresolved returns cannot pass. Resume requires expected_attempt and a terminal YonCode receipt, and queues tool-enabled read-only verification using the existing host policy. Continue additionally requires expected_request_id, bounded objective/criteria and exact-generation evidence reconciling prior effects; it preserves the original item and resources without claiming completion. Legacy persisted PLAN requests retain their policy. Retry is for known blocked work, never an unknown held lease."
+      },
+      "review_delivery": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "partial",
+              "blocked",
+              "changes_needed",
+              "needs_review"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "expected": {},
+          "observed": {}
+        },
+        "required": [
+          "key",
+          "verdict",
+          "note",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "Technical verdict on an original batch delivery, not member sign-off. Accepted requires matching typed expected and observed."
+      },
+      "plan": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "show",
+              "set",
+              "input",
+              "note"
+            ]
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "change_id": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "depends_on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "input_keys": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "resources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "payload": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": [
+                "key",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "basis": {
+            "type": "string"
+          },
+          "source_key": {
+            "type": "string"
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "worker": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "operation"
+        ],
+        "additionalProperties": false,
+        "description": "Use the overview item_id. Show the current plan, issue details and member review before setting a revision. Input records source revisions; note records a handoff."
+      },
+      "step": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "claim",
+              "checkpoint",
+              "complete",
+              "wait",
+              "investigate"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "worker": {
+            "type": "string"
+          },
+          "claim_token": {
+            "type": "string"
+          },
+          "checkpoint": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "lease_seconds": {
+            "type": "integer"
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "expected": {},
+              "observed": {}
+            },
+            "required": [
+              "source",
+              "summary",
+              "expected",
+              "observed"
+            ],
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string"
+          },
+          "failure_receipt": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "item_id",
+          "operation",
+          "key"
+        ],
+        "additionalProperties": false,
+        "description": "Claim a ready step; checkpoint, complete with evidence, or wait with a blocker using its claim token."
+      },
+      "evidence": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "integer"
+          },
+          "include_events": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false,
+        "description": "Drill down on demand into per-attempt redacted tool calls, errors, and browser/file artifact locators."
+      },
+      "knowledge": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "lookup",
+              "record_verified_path"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "product_version": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "error_text": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "feature": {
+            "type": "string"
+          },
+          "config_path": {
+            "type": "string"
+          },
+          "steps_summary": {
+            "type": "string"
+          },
+          "evidence_source": {
+            "type": "string"
+          },
+          "verified_by": {
+            "type": "string"
+          },
+          "applicability": {
+            "type": "string"
+          },
+          "caveats": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false,
+        "description": "Query bounded pointers to existing handbooks/KB/product AI/verified paths, or record a newly verified reusable path."
+      },
+      "followup": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "list",
+              "spawn"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "diagnose",
+              "execute"
+            ]
+          },
+          "followup_key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "hypothesis": {
+            "type": "string"
+          },
+          "evidence_needed": {
+            "type": "string"
+          },
+          "brief": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "failure_receipt_id": {
+            "type": "string"
+          },
+          "dedup_event_id": {
+            "type": "string"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "roles": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "key",
+          "operation"
+        ],
+        "additionalProperties": false,
+        "description": "List historical follow-ups. SAMPLE and SAMPLE-Private keep diagnosis on the original (plan.note); only other projects support spawn."
+      },
+      "pool": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "Read active browser Spaces, non-browser workers, host memory stats, queue depth, and scheduler telemetry."
+      },
+      "investigate": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "show",
+              "resolve"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "redispatch",
+              "execution_stop",
+              "goal_failure"
+            ]
+          },
+          "reflection": {
+            "type": "object",
+            "properties": {
+              "evidence_analysis": {
+                "type": "string"
+              },
+              "root_cause_assessment": {
+                "type": "string"
+              },
+              "knowledge_plan_or_findings": {
+                "type": "string"
+              },
+              "plan_adjustment": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidence_analysis",
+              "root_cause_assessment",
+              "knowledge_plan_or_findings",
+              "plan_adjustment"
+            ],
+            "additionalProperties": false
+          },
+          "adjusted_plan": {
+            "type": "string"
+          },
+          "next_hypothesis": {
+            "type": "string"
+          },
+          "failure_receipt": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "note": {
+            "type": "string"
+          },
+          "wait_for": {
+            "type": "string"
+          },
+          "wake_at": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "operation"
+        ],
+        "additionalProperties": false,
+        "description": "Inspect or resolve an item in investigating (待调查) via Harness-triggered reflection. Redispatch requires a novel next_hypothesis; execution_stop allows permission/budget stops without claiming goal impossibility; goal_failure enforces all 5 acceptance gates."
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  }
+}

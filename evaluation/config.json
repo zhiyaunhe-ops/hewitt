@@ -1,0 +1,34 @@
+{
+  "owners": ["zhiyaunhe-ops"],
+  "registry": "%USERPROFILE%/.skills-manager/skills/.skills-manager/skills",
+  "install_root": "%USERPROFILE%/.skills-manager/skills",
+  "skill_roots": ["%USERPROFILE%/.codex/skills", "%USERPROFILE%/.agents/skills", "%USERPROFILE%/.workbuddy/skills", "../../.yonbuddy/skills", "../../.yonbuddy/optional-skills", "../../.claude/skills"],
+  "repositories": ["../../../../project-document-skills", "../../browser-ai", "../runtime"],
+  "priority_skills": ["../../.skill-sources/session-log-recovery", "../../.skill-sources/advanced-print-template", "%USERPROFILE%/.codex/skills/source-entity-extraction"],
+  "primary_log_source": "yonbuddy",
+  "log_roots": [
+    {"id": "yonbuddy", "label": "yonclaw (YonBuddy)", "path": "%APPDATA%/yonyou-bridge/codex-home/sessions", "role": "primary"},
+    {"id": "yonbuddy-archived", "label": "yonclaw archived", "path": "%APPDATA%/yonyou-bridge/codex-home/archived_sessions", "role": "primary"},
+    {"id": "codex", "label": "Codex CLI", "path": "%USERPROFILE%/.codex/sessions", "role": "secondary"},
+    {"id": "codex-archived", "label": "Codex CLI archived", "path": "%USERPROFILE%/.codex/archived_sessions", "role": "secondary"},
+    {"id": "claude", "label": "Claude Code", "path": "%USERPROFILE%/.claude/projects", "role": "secondary"}
+  ],
+  "log_search_paths": [
+    "%APPDATA%/yonyou-bridge",
+    "%USERPROFILE%/.codex",
+    "%USERPROFILE%/.claude",
+    "%USERPROFILE%/.workbuddy",
+    "%USERPROFILE%/.agents"
+  ],
+  "yoncode_strategy": {
+    "supervisor_binding": "~/.dsh/yonclaw-tasks.json",
+    "transcripts": "~/.yoncode/projects/example-workspace/transcripts",
+    "transcript_roots": [
+      "~/.yoncode/projects/example-workspace/transcripts",
+      "~/.yoncode/projects/example-project/transcripts"
+    ],
+    "since": {"ui":"2026-12-14T23:27:29+07:00", "script":"2026-12-14T23:27:29+07:00", "workflow":"2026-12-15T17:55:56+07:00"}
+  },
+  "output_dir": "../../../data/hewitt-evaluation",
+  "profiles": "profiles.json"
+}

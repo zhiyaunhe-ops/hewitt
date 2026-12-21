@@ -1,0 +1,16 @@
+[Unit]
+Description=YonClaw Telegram Codex supervisor and WORKER-PC inventory
+Wants=network-online.target
+After=network-online.target message-cli.service agents-anywhere-connector.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/yonclaw-toolkit
+EnvironmentFile=/home/ubuntu/.config/yonclaw-telegram/bot.env
+# Install only after explicitly approving this isolated Telegram connector.
+ExecStart=/home/ubuntu/Agents-Anywhere-main/connector/.venv/bin/python -u runtime/telegram_hepc.py --db /home/ubuntu/.local/share/hewitt-source-pilots/telegram.sqlite3
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

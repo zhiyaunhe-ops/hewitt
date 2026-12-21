@@ -1,0 +1,10 @@
+# Issue 50 — business objects are not scheduling locks
+
+Existing object labels remain available for audit. This change needs no schema migration or lock-table cleanup.
+
+- Template/field/document/other object labels are descriptive only. The scheduler does not reserve or release these labels and does not read them to decide eligibility. Existing records remain audit evidence. An application version conflict is recorded against that operation; reread the saved version before resolving it.
+- A single original item cannot run twice. Plan revisions are checked using item_versions and plan_members bound to the same original task and logical step. Arbitrary equal strings (even a string prefixed logical-step) cannot masquerade as original identity.
+- Keep item tokens, exact attempts and session identity, real prerequisites, cap, authorized workspace routes, pauses, provider lifetime and singleton host ownership. These are not object locks.
+- Ordinary and one-shot status, prelaunch, exact recovery, wake and compatible connector paths share this rule. Historic inherited capacity reconciliation uses authoritative membership, attempt/slot/session and terminal evidence, not labels. No blanket success or replay of unknown writes.
+- Run the Windows test test_dispatch_admission.DispatchAdmissionTests.test_owner_loop_shared_object_overlap_then_refill_with_original_unknown. The production owner loop uses a temporary real SQLite DB; only the provider and supervisor are isolated fixtures. Two distinct originals run simultaneously against the same field; a third waits at capacity two, then starts automatically after the first exits, with that first operation still unverified. This is not live UAT acceptance.
+- Single deployment owner: verify the current installed base/entrypoint, preserve current in-flight requests and ledger; use only the existing supported cutover and restore only the previous executable checkout if needed. Do not restore an old ledger, interrupt running writes, re-enable business pause flags by hand, or start a second dispatcher. Existing long-lived processes must be version-checked; a checkout commit alone is not a deployment.

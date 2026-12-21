@@ -1,0 +1,14 @@
+[Unit]
+Description=PM background task scheduling and Codex consultations
+After=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/src/yonclaw-pm-backend/runtime
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /home/ubuntu/src/yonclaw-pm-backend/runtime/project_operations.py --db /home/ubuntu/.dsh/state/superagent/workforce/tasks.sqlite3 serve
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

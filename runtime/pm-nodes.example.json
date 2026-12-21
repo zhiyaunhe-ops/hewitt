@@ -1,0 +1,25 @@
+[
+  {
+    "id": "oracle-codex",
+    "platform": "linux",
+    "capabilities": ["codex", "research"],
+    "transport": "local",
+    "slots": 1,
+    "enabled": true,
+    "provider_path": "SET_TO_ABSOLUTE_PROVIDER_PATH"
+  },
+  {
+    "id": "windows-business",
+    "platform": "windows",
+    "capabilities": ["windows", "browser", "yonbip", "business-verification"],
+    "transport": "email",
+    "slots": 1,
+    "enabled": false,
+    "address": "",
+    "center_url": "",
+    "mail_account": "yonyou",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "low",
+    "setup_note": "Await the actual machine, reachable central API and worker mailbox."
+  }
+]

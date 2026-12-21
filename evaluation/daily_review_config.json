@@ -1,0 +1,18 @@
+{
+  "task_id": "20000000-0000-4000-8000-000000000002",
+  "task_title": "每日 Eval × AI Radar 提炼",
+  "timezone": "Asia/Hong_Kong",
+  "schedule_description": "Daily 09:00 and 21:00 HKT, starting at 21:00 HKT on 2026-11-25",
+  "first_review_date_hkt": "2026-11-18",
+  "review_hour_hkt": 17,
+  "first_review_slot_hkt": "2026-11-25-21",
+  "review_hours_hkt": [9, 21],
+  "radar_thread_id": "20000000-0000-4000-8000-000000000003",
+  "radar_briefs_folder": "https://example.invalid/review-folder",
+  "business_review_source": "local_session_log",
+  "mode": "AI synthesis separated from deterministic metrics",
+  "guide": "evaluation/daily_review.md",
+  "automation_id": "eval-ai-radar",
+  "automation_kind": "heartbeat",
+  "automation_target_thread": "20000000-0000-4000-8000-000000000004"
+}

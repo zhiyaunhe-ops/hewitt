@@ -1,0 +1,7 @@
+{
+  "type": "codex",
+  "name": "pm-codex-advisor",
+  "cwd": ".",
+  "artifact_dir": "data/pm-provider-runs",
+  "sandbox": "workspace-write"
+}

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Runtime database, logs and generated reports stay out of version control.
+runtime/data/
+runtime/*.local.json
+
+# Machine-specific MCP registration (absolute interpreter path). install.ps1 -RegisterMcp
+# regenerates it per machine; runtime/mcp.example.json is the portable example.
+.mcp.json
+
+# Reports and triage records may contain private session references.
+evaluation/data/
+.agent/
+/native/target/

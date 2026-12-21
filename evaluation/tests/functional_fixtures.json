@@ -1,0 +1,10 @@
+{
+  "youzone-coach": "node scripts/ask_both.js --file question.txt --timeout 420000; node scripts/dump_chat.js --peer impl",
+  "yonbip-handbook-qa": "python \"scripts/hbq.py\" search stock; python \"scripts/hbq.py\" page --doc guide --page 2",
+  "project-work-report": "python \"scripts/project_report.py\" begin; python \"scripts/project_report.py\" finish --push; python \"scripts/project_report.py\" status; python \"scripts/project_report.py\" retry",
+  "source-entity-extraction": "summary_prepare; summary_next_batch; summary_submit_batch; summary_job_status",
+  "yonclaw-tasks": "mcp__yonclaw_tasks::task_state; mcp__yonclaw_tasks::task_get_task; mcp__yonclaw_tasks::task_claim; mcp__yonclaw_tasks::task_checkpoint; mcp__yonclaw_tasks__verify; mcp__yonclaw_tasks::task_defer; mcp__yonclaw_tasks::task_complete; mcp__yonclaw_tasks::task_import_run",
+  "advanced-print-template": "python \"scripts/xlsx_to_print_template.py\" --xlsx input.xlsx --validate",
+  "session-log-recovery": "python \"scripts/session_log.py\" list; python \"scripts/session_log.py\" show; python \"scripts/session_log.py\" find; python \"scripts/session_log.py\" check; python \"scripts/session_log.py\" repair; python \"scripts/session_log.py\" restore-claude; python \"scripts/session_log.py\" workbench-sql; python \"scripts/session_log.py\" cost",
+  "browser-ai": "browser.beginMemoryRun({target, task}); browser.finishMemoryRun({id})"
+}

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Hewitt HUD · 数据来源与 PR</title>
+  <link rel="stylesheet" href="/hud-insights.css">
+</head>
+<body class="monitor" id="overview">
+  <header class="monitor-bar">
+    <div class="bar-content">
+      <h1><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true">
+        <path d="M4 5v20M26 5v20M4 15h6l4-8 3 16 3-8h6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>Hewitt <span>HUD</span></h1>
+      <nav class="monitor-nav" aria-label="本页导航">
+        <a href="#overview" aria-current="location">总览</a>
+        <a href="#daily">每日评估</a>
+        <a href="/hud#tasks">返回任务</a>
+        <a href="#changes">PR 动态</a>
+      </nav>
+      <div class="bar-actions">
+        <button type="button" class="icon-btn" id="refresh-btn" title="重新读取看板" aria-label="刷新">
+          <svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hud-shell">
+    <section id="daily" aria-label="工具日报">
+      <div class="day-heading">
+        <div class="day-title"><h2>工具日报</h2><span id="day-scope"></span></div>
+        <div class="day-controls">
+          <button type="button" data-date-step="-1" aria-label="前一天">‹</button>
+          <input id="day-picker" aria-label="统计日期（香港时间）" type="date">
+          <button type="button" data-date-step="1" aria-label="后一天" disabled>›</button>
+          <div class="toggle-group">
+            <button type="button" data-day="yesterday">昨天</button>
+            <button type="button" data-day="today" aria-pressed="true">今天</button>
+          </div>
+        </div>
+      </div>
+      <div class="daily-grid">
+        <section class="card-block usage-panel" id="usage">
+          <div class="block-head">
+            <div class="block-title"><h2>Billion Context</h2></div>
+            <div class="toggle-group" id="lane-toggle" aria-label="用量来源">
+              <button type="button" data-lane="all" aria-pressed="true">全部</button>
+              <button type="button" data-lane="yoncode">YonCode</button>
+              <button type="button" data-lane="dsh">DSH</button>
+            </div>
+          </div>
+          <div id="token-usage" aria-live="polite"><p class="empty-note">正在读取结算记录…</p></div>
+          <button id="context-link" type="button" data-view="context">读取实时上下文…</button>
+        </section>
+        <section class="card-block reviews-panel" id="reviews">
+          <div class="block-head">
+            <h2>每日评估</h2>
+            <span id="reviews-meta" class="subtle-meta">读取评估记录…</span>
+          </div>
+          <div id="tool-reviews"></div>
+          <button type="button" data-view="report" id="log-report">读取日志报告…</button>
+        </section>
+      </div>
+    </section>
+
+        <section class="card-block changes-panel" id="changes">
+          <div class="block-head">
+            <div class="block-title"><h2>PR 动态</h2><span id="pr-count" class="count-pill">—</span></div>
+            <select id="pr-project" class="hud-select compact" aria-label="按仓库筛选">
+              <option value="all">全部仓库</option>
+              <option value="hewitt">Hewitt</option>
+              <option value="billion">Billion Context</option>
+              <option value="browser">Browser AI MCP</option>
+            </select>
+          </div>
+          <div id="pr-tabs" class="pr-tabs" aria-label="按 PR 状态筛选">
+            <button type="button" data-pr="day" aria-pressed="true">当日变更</button>
+            <button type="button" data-pr="open">开放中</button>
+            <button type="button" data-pr="merged">已合并</button>
+            <button type="button" data-pr="all">全部</button>
+          </div>
+          <div id="pr-list"><p class="empty-note">正在同步 GitHub…</p></div>
+          <div class="pr-foot"><span id="pr-meta" class="subtle-meta"></span>
+            <button type="button" class="btn-ghost" id="pr-more" hidden>查看更多</button>
+          </div>
+        </section>
+
+  </main>
+  <dialog id="insight-dialog" aria-labelledby="insight-title">
+    <div class="drawer-head">
+      <div><span id="insight-scope" class="drawer-eyebrow"></span><h2 id="insight-title"></h2></div>
+      <button type="button" class="icon-btn" id="insight-close" aria-label="关闭详情">✕</button>
+    </div>
+    <div class="insight-content" id="insight-content"></div>
+  </dialog>
+  <script src="/hud-insights.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "optional_skills": [
+    "doc-coauthoring",
+    "frontend-design",
+    "imagegen",
+    "internal-comms",
+    "iuap-c-formula-codegen",
+    "iuap-c-openapi-clientgen",
+    "pdf",
+    "playwright",
+    "pptx",
+    "screenshot",
+    "web-artifacts-builder",
+    "webapp-testing",
+    "session-log-recovery"
+  ],
+  "duplicate_entries": [
+    {"directory": "高级版打印模板", "canonical": "advanced-print-template"}
+  ],
+  "diagnostic_description": "Locate, read and repair Claude/YonBuddy conversation logs, and prepare SQL to restore missing YonBuddy history-index rows. Use for missing transcripts, corrupted JSONL or native history-index diagnosis. For continuing registered work after compaction or restart, use yonclaw-tasks.",
+  "diagnostic_scope": "Use this skill for conversation-log and native history-index diagnosis only. Continue registered work through YonTask state, get_task, reattach and saved checkpoints. Do not reconstruct ordinary task progress from transcripts when YonTask already holds that state. The procedures below concern transcript files, native resume files and index restoration SQL."
+}

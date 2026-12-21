@@ -1,0 +1,13 @@
+[Unit]
+Description=Process approved Telegram product cards with Oracle Codex
+Wants=network-online.target
+After=network-online.target yonclaw-telegram-hepc.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/yonclaw-toolkit
+Environment=HOME=/home/ubuntu
+Environment=PATH=/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -u runtime/telegram_review_executor.py
+TimeoutStartSec=infinity

@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Oracle model catalog check at 09:00 Hong Kong time
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 Asia/Hong_Kong
+Persistent=true
+
+[Install]
+WantedBy=timers.target
